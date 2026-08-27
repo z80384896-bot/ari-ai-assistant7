@@ -1,0 +1,264 @@
+# ari-ai-assistant7
+Very intelligent and style and very innocent 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050505">
+  <title>ARI AI Assistant</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #050505;
+      color: white;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .logo {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #222, #080808);
+      border: 2px solid #444;
+      box-shadow: 0 0 35px rgba(255,255,255,.12);
+      font-size: 38px;
+      font-weight: bold;
+      margin-top: 35px;
+    }
+
+    h1 {
+      margin: 20px 0 5px;
+      font-size: 32px;
+    }
+
+    .status {
+      color: #aaa;
+      margin-bottom: 25px;
+    }
+
+    .chat {
+      width: 100%;
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 0;
+    }
+
+    .message {
+      padding: 13px 16px;
+      margin: 10px 0;
+      border-radius: 18px;
+      line-height: 1.5;
+      max-width: 85%;
+    }
+
+    .ari {
+      background: #171717;
+      margin-right: auto;
+    }
+
+    .user {
+      background: #303030;
+      margin-left: auto;
+    }
+
+    .controls {
+      width: 100%;
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    input {
+      flex: 1;
+      padding: 15px;
+      border: none;
+      outline: none;
+      border-radius: 25px;
+      background: #191919;
+      color: white;
+      font-size: 15px;
+    }
+
+    button {
+      border: none;
+      border-radius: 50%;
+      width: 52px;
+      height: 52px;
+      background: white;
+      color: black;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .mic {
+      margin-top: 18px;
+      width: 70px;
+      height: 70px;
+      font-size: 27px;
+    }
+
+    button:active {
+      transform: scale(.94);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app">
+
+    <div class="logo">A</div>
+
+    <h1>ARI</h1>
+    <div class="status">Your AI Assistant</div>
+
+    <div class="chat" id="chat">
+      <div class="message ari">
+        Hello! Main ARI hoon. Mujhse baat karo. 👋
+      </div>
+    </div>
+
+    <div class="controls">
+      <input id="input" type="text" placeholder="ARI se kuch pucho...">
+      <button onclick="sendMessage()">➤</button>
+    </div>
+
+    <button class="mic" onclick="startListening()">🎙️</button>
+
+  </div>
+
+<script>
+
+function addMessage(text, type) {
+  const chat = document.getElementById("chat");
+
+  const message = document.createElement("div");
+  message.className = "message " + type;
+  message.textContent = text;
+
+  chat.appendChild(message);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function speak(text) {
+
+  if (!("speechSynthesis" in window)) {
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const voiceText = new SpeechSynthesisUtterance(text);
+
+  voiceText.lang = "hi-IN";
+  voiceText.rate = 0.95;
+  voiceText.pitch = 0.85;
+  voiceText.volume = 1;
+
+  const voices = speechSynthesis.getVoices();
+
+  const maleVoice = voices.find(v =>
+    /male|man|boy/i.test(v.name)
+  );
+
+  if (maleVoice) {
+    voiceText.voice = maleVoice;
+  }
+
+  speechSynthesis.speak(voiceText);
+}
+
+function sendMessage() {
+
+  const input = document.getElementById("input");
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  addMessage(text, "user");
+
+  input.value = "";
+
+  let reply = "Main ARI hoon. Abhi mera AI brain connect nahi hua hai.";
+
+  if (text.toLowerCase().includes("hello") ||
+      text.toLowerCase().includes("hi")) {
+
+    reply = "Hello! Main ARI hoon. Kaise ho?";
+  }
+
+  if (text.toLowerCase().includes("naam")) {
+    reply = "Mera naam ARI hai.";
+  }
+
+  setTimeout(() => {
+    addMessage(reply, "ari");
+    speak(reply);
+  }, 500);
+}
+
+function startListening() {
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Voice recognition is not supported on this browser.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "hi-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.start();
+
+  recognition.onresult = function(event) {
+
+    const text =
+      event.results[0][0].transcript;
+
+    document.getElementById("input").value = text;
+
+    sendMessage();
+  };
+
+  recognition.onerror = function() {
+    alert("Voice samajhne me problem hui. Dobara try karo.");
+  };
+}
+
+speechSynthesis.onvoiceschanged = function() {
+  speechSynthesis.getVoices();
+};
+
+</script>
+
+</body>
+</html>
